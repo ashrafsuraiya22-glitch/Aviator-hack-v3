@@ -27,12 +27,6 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Add Required Dependency
-        run: |
-          if ! grep -q "core-ktx" app/build.gradle; then
-            printf "\ndependencies {\n    implementation 'androidx.core:core-ktx:1.15.0'\n}\n" >> app/build.gradle
-          fi
-
       - name: Build AVIATOR
         run: gradle :app:assembleDebug
 
