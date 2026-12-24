@@ -1,0 +1,43 @@
+name: AVIATOR APK Builder
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Source
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Add Required Dependency
+        run: |
+          if ! grep -q "core-ktx" app/build.gradle; then
+            printf "\ndependencies {\n    implementation 'androidx.core:core-ktx:1.15.0'\n}\n" >> app/build.gradle
+          fi
+
+      - name: Build AVIATOR
+        run: gradle :app:assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AVIATOR-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
